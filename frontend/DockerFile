@@ -1,0 +1,33 @@
+# nginx is a lightweight web server — perfect for serving HTML files
+# alpine means minimal Linux — only 5MB base image
+FROM nginx:alpine
+
+# Copy your HTML file into nginx's default serving directory
+# nginx automatically serves files from this folder
+COPY index.html /usr/share/nginx/html/index.html
+
+# nginx listens on port 80 by default
+EXPOSE 80
+
+# nginx starts automatically — no CMD needed
+# alpine image already has the start command built in
+
+
+#---
+
+#**Why nginx for frontend:**
+
+#Your frontend is just one HTML file. It has no server-side logic — 
+#it's purely static. nginx is the industry standard for serving static files. 
+#It is extremely lightweight at 5MB, handles thousands of concurrent connections, 
+#and is what real enterprises use in front of their frontends.
+
+#Your FastAPI backend handles all the logic. 
+#nginx just delivers the HTML file to the browser — that's it.
+#
+#---
+
+#**Size comparison:**
+#```
+#python:3.11-slim (backend)  →  150MB
+#nginx:alpine (frontend)     →  5MB

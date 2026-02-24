@@ -1,0 +1,37 @@
+# Start with official Python image
+# slim means minimal OS — reduces image size from 1GB to 150MB
+FROM python:3.11-slim
+
+# Set working directory inside container
+# All commands after this run from /app
+WORKDIR /app
+
+# Copy requirements first — before copying code
+# Docker caches each line — if requirements didnt change
+# it wont reinstall packages on every build, saves time
+COPY requirements.txt .
+
+# Install all Python packages
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Now copy your actual code
+COPY main.py .
+
+# Tell Docker this container listens on port 8000
+EXPOSE 8000
+
+# Command that runs when container starts
+# uvicorn = the server, main:app = file:variable, 
+# host 0.0.0.0 = accept connections from anywhere inside cluster
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+
+
+
+#**Why we copy `requirements.txt` before `main.py`:**
+
+#Docker builds images in layers. Each line is one layer. 
+#Docker caches layers — if a layer hasn't changed it reuses the cache instead of rebuilding.
+#Layer 1 → FROM python:3.11-slim     → cached after first build
+#Layer 2 → COPY requirements.txt    → cached if requirements unchanged
+#Layer 3 → RUN pip install          → cached if requirements unchanged
+#Layer 4 → COPY main.py             → only rebuilds this when code changes
